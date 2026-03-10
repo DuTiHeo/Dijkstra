@@ -14,22 +14,23 @@
 
     <div class="main-container">
       <div class="panel">
-        <h3>THIẾT LẬP MẠNG</h3>
-        <p class="instruction">
-          1. <b>Click</b> vào vùng trống để tạo Router (Node).<br />
-          2. <b>Kéo</b> từ nút này sang nút kia để tạo liên kết (Link).<br />
-          3. <b>Chuột phải</b> vào nút để đặt làm Nguồn (Source).
-        </p>
-        <div class="controls">
-          <button class="btn-run" onclick="runDijkstra()">
-            Chạy Dijkstra (Tìm đường)
-          </button>
-          <button class="btn-reset" onclick="resetCanvas()">Xóa toàn bộ</button>
-        </div>
-        <hr />
-        <h3>LOG QUÁ TRÌNH</h3>
-        <div id="log" class="log-area">Sẵn sàng...</div>
-      </div>
+    <h3>THIẾT LẬP MẠNG</h3>
+    <div class="instruction">
+        1. <b>Nhập văn bản</b> hoặc <b>Vẽ trực tiếp</b>.<br>
+        2. <b>Chuột phải</b> vào nút để đặt làm Nguồn.
+    </div>
+    
+    <textarea id="networkInput" style="width: 100%; height: 150px; font-family: monospace; padding: 5px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px;" placeholder="Ví dụ:&#10;PC1 Switch 10&#10;R1 R2 5&#10;Server1"></textarea>
+    
+    <div class="controls">
+        <button class="btn-run" style="background-color: #3b82f6;" onclick="buildFromText()">Cập nhật từ văn bản</button>
+        <button class="btn-run" onclick="runDijkstra()">Chạy Dijkstra (Tìm đường)</button>
+        <button class="btn-reset" onclick="resetCanvas()">Xóa toàn bộ</button>
+    </div>
+    <hr>
+    <h3>LOG QUÁ TRÌNH</h3>
+    <div id="log" class="log-area">Sẵn sàng...</div>
+</div>
 
       <canvas id="networkCanvas"></canvas>
 
