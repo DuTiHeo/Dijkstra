@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Mô phỏng Thuật toán Dijkstra - Mạng máy tính</title>
+    <link rel="stylesheet" href="style.css">
+
+  </head>
+  <body>
+    <header>
+      <h2>MÔ PHỎNG THUẬT TOÁN DIJKSTRA TRONG ĐỊNH TUYẾN MẠNG</h2>
+      <small>Môn: Mạng máy tính & Truyền số liệu</small>
+    </header>
+
+    <div class="main-container">
+      <div class="panel">
+        <h3>THIẾT LẬP MẠNG</h3>
+        <p class="instruction">
+          1. <b>Click</b> vào vùng trống để tạo Router (Node).<br />
+          2. <b>Kéo</b> từ nút này sang nút kia để tạo liên kết (Link).<br />
+          3. <b>Chuột phải</b> vào nút để đặt làm Nguồn (Source).
+        </p>
+        <div class="controls">
+          <button class="btn-run" onclick="runDijkstra()">
+            Chạy Dijkstra (Tìm đường)
+          </button>
+          <button class="btn-reset" onclick="resetCanvas()">Xóa toàn bộ</button>
+        </div>
+        <hr />
+        <h3>LOG QUÁ TRÌNH</h3>
+        <div id="log" class="log-area">Sẵn sàng...</div>
+      </div>
+
+      <canvas id="networkCanvas"></canvas>
+
+      <div class="panel">
+        <h3>BẢNG ĐỊNH TUYẾN (RESULT)</h3>
+        <div id="routing-table-container">
+          <p style="font-size: 13px">
+            Chưa có dữ liệu. Hãy chọn nút nguồn và chạy thuật toán.
+          </p>
+        </div>
+        <div
+          id="final-path"
+          style="
+            margin-top: 15px;
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--primary-color);
+          "
+        ></div>
+      </div>
+    </div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
+<!-- 
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Dijkstra Network Simulator</title>
+
+<style>
+
+body{
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+background:#f4f6fb;
+margin:0;
+padding:20px;
+}
+
+h1{
+margin-bottom:10px;
+}
+
+.container{
+display:grid;
+grid-template-columns:320px 1fr 350px;
+gap:20px;
+}
+
+.panel{
+background:white;
+padding:15px;
+border-radius:8px;
+box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+textarea{
+width:100%;
+height:120px;
+}
+
+button{
+padding:8px 12px;
+margin-top:8px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+background:#3498db;
+color:white;
+font-weight:600;
+}
+
+canvas{
+background:white;
+border-radius:8px;
+box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:10px;
+}
+
+td,th{
+border:1px solid #ddd;
+padding:6px;
+text-align:center;
+}
+
+.log{
+background:#111;
+color:#0f0;
+height:200px;
+overflow:auto;
+font-family:monospace;
+padding:8px;
+}
+
+</link>
+</head>
+
+<body>
+
+<h1>Dijkstra Network Routing Simulator</h1>
+
+<div class="container">
+
+//input
+<div class="panel">
+
+<h3>Danh sách cạnh</h3>
+
+<textarea id="edges">
+A B 4
+A C 2
+B C 1
+B D 5
+C D 8
+C E 10
+D E 2
+</textarea>
+
+<label>
+<input type="checkbox" id="directed">
+Đồ thị có hướng
+</label>
+
+<br>
+
+<label>Node nguồn</label>
+<input id="source" value="A">
+
+<br>
+
+<button onclick="buildGraph()">Tạo đồ thị</button>
+<button onclick="runDijkstra()">Chạy Dijkstra</button>
+
+<h3>Ma trận kề</h3>
+<div id="matrix"></div>
+
+</div>
+
+//GRAPH
+<div>
+
+<canvas id="graph" width="600" height="500"></canvas>
+
+</div>
+
+// OUTPUT 
+
+<div class="panel">
+
+<h3>Routing Table</h3>
+
+<table id="routing">
+<thead>
+<tr>
+<th>Destination</th>
+<th>Cost</th>
+<th>Next Hop</th>
+</tr>
+</thead>
+<tbody></tbody>
+</table>
+
+<h3>Log thuật toán</h3>
+
+<div class="log" id="log"></div>
+
+</div>
+
+</div>
+
+<script>
+
+let graph={}
+let nodes=[]
+let edges=[]
+
+let positions={}
+
+const canvas=document.getElementById("graph")
+const ctx=canvas.getContext("2d")
+
+function log(msg){
+const logDiv=document.getElementById("log")
+logDiv.innerHTML+=msg+"<br>"
+logDiv.scrollTop=logDiv.scrollHeight
+}
+
+function buildGraph(){
+
+graph={}
+edges=[]
+nodes=[]
+
+document.getElementById("log").innerHTML=""
+
+const text=document.getElementById("edges").value.trim().split("\n")
+const directed=document.getElementById("directed").checked
+
+text.forEach(line=>{
+
+const [a,b,w]=line.split(/\s+/)
+const weight=parseFloat(w)
+
+if(!graph[a]) graph[a]=[]
+if(!graph[b]) graph[b]=[]
+
+graph[a].push({node:b,weight})
+
+if(!directed)
+graph[b].push({node:a,weight})
+
+edges.push({a,b,w:weight})
+
+})
+
+nodes=Object.keys(graph)
+
+generateMatrix()
+
+generatePositions()
+
+drawGraph()
+
+}
+
+function generateMatrix(){
+
+let html="<table><tr><th></th>"
+
+nodes.forEach(n=>html+=`<th>${n}</th>`)
+
+html+="</tr>"
+
+nodes.forEach(i=>{
+
+html+=`<tr><th>${i}</th>`
+
+nodes.forEach(j=>{
+
+let weight="-"
+
+if(graph[i]){
+graph[i].forEach(e=>{
+if(e.node===j) weight=e.weight
+})
+}
+
+html+=`<td>${weight}</td>`
+
+})
+
+html+="</tr>"
+
+})
+
+html+="</table>"
+
+document.getElementById("matrix").innerHTML=html
+
+}
+
+function generatePositions(){
+
+const centerX=300
+const centerY=250
+const radius=180
+
+nodes.forEach((n,i)=>{
+
+const angle=(i/nodes.length)*2*Math.PI
+
+positions[n]={
+x:centerX+radius*Math.cos(angle),
+y:centerY+radius*Math.sin(angle)
+}
+
+})
+
+}
+
+function drawGraph(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height)
+
+edges.forEach(e=>{
+
+const p1=positions[e.a]
+const p2=positions[e.b]
+
+ctx.beginPath()
+ctx.moveTo(p1.x,p1.y)
+ctx.lineTo(p2.x,p2.y)
+ctx.stroke()
+
+const mx=(p1.x+p2.x)/2
+const my=(p1.y+p2.y)/2
+
+ctx.fillText(e.w,mx,my)
+
+})
+
+nodes.forEach(n=>{
+
+const p=positions[n]
+
+ctx.beginPath()
+ctx.arc(p.x,p.y,20,0,Math.PI*2)
+ctx.fillStyle="#3498db"
+ctx.fill()
+ctx.stroke()
+
+ctx.fillStyle="white"
+ctx.textAlign="center"
+ctx.fillText(n,p.x,p.y+4)
+
+})
+
+}
+
+function runDijkstra(){
+
+const source=document.getElementById("source").value
+
+let dist={}
+let prev={}
+let visited={}
+
+nodes.forEach(n=>{
+dist[n]=Infinity
+prev[n]=null
+})
+
+dist[source]=0
+
+log("Bắt đầu từ node "+source)
+
+while(true){
+
+let u=null
+let min=Infinity
+
+nodes.forEach(n=>{
+if(!visited[n] && dist[n]<min){
+min=dist[n]
+u=n
+}
+})
+
+if(u===null) break
+
+visited[u]=true
+
+log("Chọn node "+u+" với cost "+dist[u])
+
+graph[u].forEach(e=>{
+
+const v=e.node
+const alt=dist[u]+e.weight
+
+log(`Kiểm tra ${u} -> ${v} (cost ${e.weight})`)
+
+if(alt<dist[v]){
+
+dist[v]=alt
+prev[v]=u
+
+log(`Cập nhật dist(${v}) = ${alt}`)
+
+}
+
+})
+
+}
+
+buildRoutingTable(source,dist,prev)
+
+}
+
+function buildRoutingTable(source,dist,prev){
+
+const tbody=document.querySelector("#routing tbody")
+tbody.innerHTML=""
+
+nodes.forEach(dest=>{
+
+if(dest===source) return
+
+let hop=dest
+
+while(prev[hop]!==source && prev[hop]!=null){
+hop=prev[hop]
+}
+
+const nextHop=prev[hop]===source?hop:dest
+
+const tr=document.createElement("tr")
+
+tr.innerHTML=`
+<td>${dest}</td>
+<td>${dist[dest]}</td>
+<td>${nextHop||"-"}</td>
+`
+
+tbody.appendChild(tr)
+
+})
+
+}
+
+buildGraph()
+
+</script>
+
+</body>
+</html>
+-->
